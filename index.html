@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ClassVote</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#f5f0e8;--bg2:#ede7d9;--ink:#1a1208;--ink2:#4a3f2f;--ink3:#7a6e5f;--gold:#c8860a;--gold2:#f0a820;--green:#2d6a4f;--red:#9b2226;--red2:#e63946;--blue:#1d3557;--border:#c8b99a;--shadow:rgba(26,18,8,.12)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;background-image:radial-gradient(circle at 15% 85%,rgba(200,134,10,.06),transparent 50%),radial-gradient(circle at 85% 15%,rgba(29,53,87,.06),transparent 50%)}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.hidden{display:none!important}
+.mono{font-family:'JetBrains Mono',monospace;font-size:.82rem}
+
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem}
+.login-wrap{width:100%;max-width:400px}
+.login-crest{text-align:center;margin-bottom:1.75rem}
+.crest-ring{display:inline-flex;align-items:center;justify-content:center;width:68px;height:68px;border-radius:50%;background:var(--ink);border:3px solid var(--gold);margin-bottom:.75rem;font-size:1.8rem}
+.login-title{font-size:2rem;font-weight:900;color:var(--ink);letter-spacing:-.03em}
+.login-sub{font-size:.8rem;color:var(--ink3);margin-top:.25rem;text-transform:uppercase;letter-spacing:.12em}
+.login-card{background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:2rem;box-shadow:0 8px 40px var(--shadow)}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--ink2);margin-bottom:.35rem}
+.field input,.field select,.field textarea{width:100%;padding:.62rem .9rem;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;color:var(--ink);font-size:.9rem;font-family:'Outfit',sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,134,10,.12)}
+.field textarea{resize:vertical;height:70px}
+.btn-login{width:100%;padding:.72rem;background:var(--ink);color:#fff;border:none;border-radius:9px;font-size:.95rem;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer;transition:background .15s,transform .1s;margin-top:.25rem}
+.btn-login:hover{background:#2d1f0a;transform:translateY(-1px)}
+.error-msg{background:#fff0f0;border:1px solid #fcc;color:var(--red);border-radius:7px;padding:.55rem .9rem;font-size:.82rem;margin-bottom:.85rem;font-weight:500}
+.login-hint{margin-top:1rem;text-align:center;font-size:.76rem;color:var(--ink3)}
+
+/* APP */
+#app{display:none;min-height:100vh;flex-direction:column}
+#app.on{display:flex}
+
+/* TOPBAR */
+.topbar{background:var(--ink);color:#fff;display:flex;align-items:center;padding:0 1.5rem;height:54px;position:sticky;top:0;z-index:200;gap:.75rem;border-bottom:2px solid var(--gold);flex-shrink:0}
+.tb-brand{font-size:1.05rem;font-weight:900;letter-spacing:-.02em;flex:1;display:flex;align-items:center;gap:.4rem}
+.tb-brand span{color:var(--gold2)}
+.tb-nav{display:flex;gap:.15rem}
+.nb{padding:.32rem .85rem;border-radius:7px;border:none;background:transparent;color:#94a3b8;font-size:.8rem;font-weight:600;font-family:'Outfit',sans-serif;cursor:pointer;transition:all .15s;white-space:nowrap}
+.nb:hover{background:rgba(255,255,255,.08);color:#fff}
+.nb.on{background:var(--gold);color:var(--ink)}
+.tb-user{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:#94a3b8;white-space:nowrap}
+.btn-out{padding:.28rem .7rem;border-radius:6px;border:1px solid #334155;background:transparent;color:#94a3b8;font-size:.76rem;font-family:'Outfit',sans-serif;cursor:pointer;transition:all .15s}
+.btn-out:hover{border-color:var(--red2);color:var(--red2)}
+.wrap{flex:1;padding:2rem 1.5rem;max-width:960px;margin:0 auto;width:100%}
+
+/* PAGES */
+.page{display:none}.page.on{display:block}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.75rem;flex-wrap:wrap;gap:1rem}
+.pt{font-size:1.6rem;font-weight:900;color:var(--ink);letter-spacing:-.03em}
+.ps{font-size:.84rem;color:var(--ink3);margin-top:.2rem}
+.card{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:1.5rem;box-shadow:0 2px 12px var(--shadow)}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:1rem;margin-bottom:1.75rem}
+.scard{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:1rem 1.1rem;box-shadow:0 2px 8px var(--shadow)}
+.sval{font-size:2rem;font-weight:900;color:var(--ink);letter-spacing:-.03em;line-height:1}
+.slbl{font-size:.73rem;color:var(--ink3);margin-top:.25rem;font-weight:500}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1.5px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th{background:var(--bg2);color:var(--ink2);font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.09em;padding:.65rem 1rem;text-align:left;border-bottom:1.5px solid var(--border);white-space:nowrap}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--bg2);color:var(--ink);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:.17rem .6rem;border-radius:5px;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.b-open{background:#d8f3dc;color:var(--green);border:1px solid #95d5b2}
+.b-closed{background:#f1e8d8;color:var(--ink3);border:1px solid var(--border)}
+.b-voted{background:#dbeafe;color:var(--blue);border:1px solid #93c5fd}
+.b-allow{background:#d8f3dc;color:var(--green);border:1px solid #95d5b2}
+.b-block{background:#ffe8e8;color:var(--red);border:1px solid #fca5a5}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:.48rem 1rem;border-radius:8px;border:1.5px solid transparent;font-family:'Outfit',sans-serif;font-size:.84rem;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.b-ink{background:var(--ink);color:#fff;border-color:var(--ink)}.b-ink:hover{background:#2d1f0a}
+.b-gold{background:var(--gold);color:#fff;border-color:var(--gold)}.b-gold:hover{background:#a36808}
+.b-green{background:var(--green);color:#fff;border-color:var(--green)}.b-green:hover{background:#1e4d38}
+.b-red{background:var(--red);color:#fff;border-color:var(--red)}.b-red:hover{background:#7a1a1e}
+.b-ghost{background:transparent;color:var(--ink2);border-color:var(--border)}.b-ghost:hover{background:var(--bg2)}
+.btn-sm{padding:.28rem .7rem;font-size:.76rem;border-radius:6px}
+
+/* ELECTION CARDS */
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1.25rem}
+.ecard{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:1.35rem;box-shadow:0 2px 12px var(--shadow);transition:border-color .15s,transform .15s,box-shadow .15s;display:flex;flex-direction:column;gap:.5rem}
+.ecard:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 24px var(--shadow)}
+.epos{display:inline-block;background:var(--bg2);color:var(--ink2);font-size:.68rem;font-weight:700;padding:.18rem .55rem;border-radius:5px;text-transform:uppercase;letter-spacing:.07em}
+.etitle{font-size:.98rem;font-weight:800;color:var(--ink)}
+.emeta{font-size:.76rem;color:var(--ink3)}
+
+/* VOTE BALLOT */
+.vpage{max-width:600px}
+.back-btn{display:inline-flex;align-items:center;gap:.3rem;background:transparent;border:none;color:var(--ink3);font-size:.84rem;font-family:'Outfit',sans-serif;cursor:pointer;margin-bottom:1.2rem;padding:0;font-weight:600}
+.back-btn:hover{color:var(--ink)}
+.coption{display:flex;align-items:flex-start;gap:.9rem;padding:.95rem 1.1rem;border:1.5px solid var(--border);border-radius:12px;cursor:pointer;transition:all .15s;margin-bottom:.7rem;background:#fff}
+.coption:hover{border-color:var(--gold);background:#fffdf7}
+.coption.sel{border-color:var(--gold);background:#fffaeb;box-shadow:0 0 0 3px rgba(200,134,10,.1)}
+.cav{width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.1rem;flex-shrink:0}
+.cname{font-weight:800;font-size:.93rem;color:var(--ink)}
+.cman{font-size:.79rem;color:var(--ink3);margin-top:.2rem;line-height:1.5}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;transition:border-color .15s}
+.coption.sel .radio{border-color:var(--gold)}
+.rdot{width:10px;height:10px;border-radius:50%;background:var(--gold);display:none}
+.coption.sel .rdot{display:block}
+
+/* MODAL */
+.moverlay{position:fixed;inset:0;background:rgba(26,18,8,.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:1rem;backdrop-filter:blur(3px)}
+.mbox{background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:2rem;max-width:440px;width:100%;box-shadow:0 24px 80px rgba(26,18,8,.3);animation:popIn .2s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.mtitle{font-size:1.15rem;font-weight:900;color:var(--ink);margin-bottom:.4rem}
+.msub{font-size:.84rem;color:var(--ink3);margin-bottom:1.1rem;line-height:1.5}
+.mactions{display:flex;gap:.7rem;margin-top:1.2rem}
+
+/* RESULTS BARS */
+.rbar-bg{height:10px;background:var(--bg2);border-radius:5px;overflow:hidden;margin-top:.3rem}
+.rbar-fill{height:100%;border-radius:5px;transition:width .7s cubic-bezier(.22,1,.36,1)}
+.rbar-win{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.rbar-oth{background:linear-gradient(90deg,var(--blue),#457b9d)}
+
+/* CRED BOX */
+.credbox{background:var(--bg2);border:1.5px dashed var(--border);border-radius:10px;padding:1rem;margin-top:.75rem;font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--ink2);line-height:2}
+.credlabel{font-weight:600;color:var(--gold)}
+
+/* EMPTY & NOTICE */
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--ink3);font-size:.88rem;border:1.5px dashed var(--border);border-radius:12px;background:#fff}
+.empty .ico{font-size:2.2rem;margin-bottom:.65rem}
+.notice{display:flex;align-items:center;gap:.75rem;background:#fffdf5;border:1.5px solid var(--gold);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1.5rem}
+
+/* SUCCESS */
+.sbox{text-align:center;padding:3rem 1rem}
+.sico{width:70px;height:70px;border-radius:50%;background:var(--green);display:inline-flex;align-items:center;justify-content:center;font-size:2rem;margin-bottom:1rem;color:#fff}
+
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.shake{animation:shake .35s ease}
+@media(max-width:600px){.pt{font-size:1.25rem}.tb-nav{display:none}.wrap{padding:1.25rem 1rem}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-wrap">
+    <div class="login-crest">
+      <div class="crest-ring">&#127963;</div>
+      <div class="login-title">ClassVote</div>
+      <div class="login-sub">Secure Class Election System</div>
+    </div>
+    <div class="login-card" id="login-card">
+      <div id="lerr" class="error-msg hidden"></div>
+      <div class="field"><label>Username</label><input type="text" id="lu" placeholder="Enter your username" autocomplete="off"/></div>
+      <div class="field"><label>Password</label><input type="password" id="lp" placeholder="Enter your password"/></div>
+      <button class="btn-login" onclick="doLogin()">Sign In</button>
+      <div class="login-hint">&#128274; Credentials are assigned by your class admin</div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <nav class="topbar">
+    <div class="tb-brand">&#127963; <span>Class</span>Vote</div>
+    <div class="tb-nav" id="tb-nav"></div>
+    <div class="tb-user">
+      <span id="tb-name"></span>
+      <button class="btn-out" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+  <div class="wrap">
+
+    <!-- ADMIN: DASHBOARD -->
+    <div id="pg-dash" class="page">
+      <div class="ph">
+        <div><div class="pt">Dashboard</div><div class="ps">Overview of class elections</div></div>
+      </div>
+      <div class="stats" id="dash-stats"></div>
+      <div class="card" style="margin-bottom:1rem">
+        <div style="font-weight:800;font-size:.95rem;margin-bottom:.9rem">Elections</div>
+        <div id="dash-elections"></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;font-size:.95rem;margin-bottom:.9rem">Student Permissions</div>
+        <div id="dash-perms"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN: STUDENTS -->
+    <div id="pg-students" class="page">
+      <div class="ph">
+        <div><div class="pt">Students</div><div class="ps">Manage voter accounts and permissions</div></div>
+        <button class="btn b-ink" onclick="showAddStudent()">&#65291; Add Student</button>
+      </div>
+      <div id="students-body"></div>
+      <div class="card" style="margin-top:1.25rem">
+        <div style="font-weight:800;font-size:.85rem;margin-bottom:.7rem;color:var(--ink2)">&#9889; Quick Actions</div>
+        <div style="display:flex;gap:.7rem;flex-wrap:wrap">
+          <button class="btn b-green btn-sm" onclick="allowAll()">&#10003; Allow All to Vote</button>
+          <button class="btn b-red btn-sm" onclick="blockAll()">&#10007; Block All</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN: ADMINS -->
+    <div id="pg-admins" class="page">
+      <div class="ph">
+        <div><div class="pt">Admins</div><div class="ps">Manage administrator accounts</div></div>
+        <button class="btn b-ink" onclick="showAddAdmin()">&#65291; Add Admin</button>
+      </div>
+      <div id="admins-body"></div>
+    </div>
+
+    <!-- ADMIN: ELECTIONS -->
+    <div id="pg-elections" class="page">
+      <div class="ph">
+        <div><div class="pt">Elections</div><div class="ps">Create and manage class elections</div></div>
+        <button class="btn b-ink" onclick="showCreateElection()">&#65291; New Election</button>
+      </div>
+      <div id="elections-body"></div>
+    </div>
+
+    <!-- ADMIN: RESULTS -->
+    <div id="pg-results" class="page">
+      <div class="ph"><div><div class="pt">Results</div><div class="ps">Live vote counts</div></div></div>
+      <div id="results-body"></div>
+    </div>
+
+    <!-- VOTER: ELECTIONS HOME -->
+    <div id="pg-vote" class="page">
+      <div id="vote-home"></div>
+    </div>
+
+    <!-- VOTER: BALLOT -->
+    <div id="pg-ballot" class="page">
+      <div class="vpage" id="ballot-body"></div>
+    </div>
+
+
+
+    <!-- VOTER: SUCCESS -->
+    <div id="pg-success" class="page">
+      <div class="sbox">
+        <div class="sico">&#10003;</div>
+        <div class="pt">Vote Cast!</div>
+        <p style="color:var(--ink3);margin-top:.5rem;max-width:340px;margin-inline:auto;font-size:.88rem;line-height:1.6">Your vote has been recorded. Thank you for participating in the class election.</p>
+        <div style="margin-top:1.75rem;display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap">
+          <button class="btn b-ghost" onclick="go('vote')">&#8592; Back to Elections</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="moverlay hidden" id="moverlay" onclick="if(event.target===this)closeModal()">
+  <div class="mbox" id="mbox"></div>
+</div>
+
+<script>
+// ===================== DATA =====================
+var DB = {
+  users: [
+    {id:"admin",username:"admin",password:"admin2026",role:"admin",name:"Class Admin",canVote:false,hasVoted:{}}
+  ],
+  elections: [
+    {
+      id:"el1",title:"Class Captain Election",position:"Class Captain",
+      description:"Vote for the student who will represent our class to the school.",
+      status:"open",
+      candidates:[
+        {id:"c1",name:"Adaeze Okonkwo",manifesto:"I will improve communication between the class and teachers, and ensure fair treatment for all students."},
+        {id:"c2",name:"Babatunde Fashola",manifesto:"Study groups, conflict resolution, and keeping class attendance in check."},
+        {id:"c3",name:"Chidinma Eze",manifesto:"Better seating, extra lessons, and full student welfare advocacy."}
+      ],
+      votes:{c1:0,c2:0,c3:0},voters:[]
+    }
+  ]
+};
+function save(){try{sessionStorage.setItem("cv2_db",JSON.stringify(DB));}catch(e){}}
+function load(){try{var r=sessionStorage.getItem("cv2_db");if(r)DB=JSON.parse(r);}catch(e){}}
+load();
+
+// ===================== AUTH =====================
+var S=null;
+function doLogin(){
+  var u=document.getElementById("lu").value.trim();
+  var p=document.getElementById("lp").value;
+  var user=DB.users.find(function(x){return x.username===u&&x.password===p;});
+  var err=document.getElementById("lerr");
+  if(!user){
+    err.textContent="Invalid username or password.";
+    err.classList.remove("hidden");
+    var c=document.getElementById("login-card");
+    c.classList.add("shake");
+    setTimeout(function(){c.classList.remove("shake");},400);
+    return;
+  }
+  err.classList.add("hidden");
+  S=user;
+  document.getElementById("login-screen").style.display="none";
+  var app=document.getElementById("app");
+  app.style.display="flex";
+  document.getElementById("tb-name").textContent=user.name;
+  buildNav();
+  if(user.role==="admin") go("dash"); else go("vote");
+}
+function doLogout(){
+  S=null;
+  document.getElementById("login-screen").style.display="";
+  document.getElementById("app").style.display="none";
+  document.getElementById("lu").value="";
+  document.getElementById("lp").value="";
+}
+document.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&document.getElementById("login-screen").style.display!=="none") doLogin();
+});
+
+// ===================== NAV =====================
+function buildNav(){
+  var nav=document.getElementById("tb-nav");
+  if(S.role==="admin"){
+    nav.innerHTML=
+      '<button class="nb" id="nb-dash"       onclick="go(\'dash\')">Dashboard</button>'+
+      '<button class="nb" id="nb-students"   onclick="go(\'students\')">Students</button>'+
+      '<button class="nb" id="nb-elections"  onclick="go(\'elections\')">Elections</button>'+
+      '<button class="nb" id="nb-results"    onclick="go(\'results\')">Results</button>'+
+      '<button class="nb" id="nb-admins"     onclick="go(\'admins\')">Admins</button>';
+  } else {
+    nav.innerHTML=
+      '<button class="nb" id="nb-vote" onclick="go(\'vote\')">Vote</button>';
+  }
+}
+function go(page){
+  document.querySelectorAll(".page").forEach(function(p){p.classList.remove("on");});
+  document.querySelectorAll(".nb").forEach(function(b){b.classList.remove("on");});
+  var pg=document.getElementById("pg-"+page);
+  if(pg) pg.classList.add("on");
+  var nb=document.getElementById("nb-"+page);
+  if(nb) nb.classList.add("on");
+  if(page==="dash")      renderDash();
+  else if(page==="students")  renderStudents();
+  else if(page==="elections") renderElections();
+  else if(page==="results")   renderResults("results-body");
+  else if(page==="admins")    renderAdmins();
+  else if(page==="vote")      renderVoteHome();
+}
+
+// ===================== DASHBOARD =====================
+function renderDash(){
+  var sts=DB.users.filter(function(u){return u.role==="voter";});
+  var tv=DB.elections.reduce(function(s,e){return s+Object.values(e.votes).reduce(function(a,b){return a+b;},0);},0);
+  var al=sts.filter(function(u){return u.canVote;}).length;
+  var vd=sts.filter(function(u){return Object.keys(u.hasVoted||{}).length>0;}).length;
+  document.getElementById("dash-stats").innerHTML=
+    sc(DB.elections.length,"Elections")+sc(sts.length,"Students")+sc(al,"Can Vote")+sc(vd,"Have Voted")+sc(tv,"Total Votes");
+  var eH="";
+  if(!DB.elections.length){eH='<div style="color:var(--ink3);font-size:.84rem">No elections yet. Go to Elections tab.</div>';}
+  else DB.elections.forEach(function(e){
+    var tot=Object.values(e.votes).reduce(function(a,b){return a+b;},0);
+    eH+='<div style="display:flex;justify-content:space-between;align-items:center;padding:.65rem 0;border-bottom:1px solid var(--bg2)">'+
+      '<div><div style="font-weight:700;font-size:.88rem">'+esc(e.title)+'</div>'+
+      '<div style="font-size:.75rem;color:var(--ink3)">'+tot+' votes &middot; '+e.candidates.length+' candidates</div></div>'+
+      '<span class="badge '+(e.status==="open"?"b-open":"b-closed")+'">'+e.status+'</span></div>';
+  });
+  document.getElementById("dash-elections").innerHTML=eH;
+  var pH="";
+  if(!sts.length){pH='<div style="color:var(--ink3);font-size:.84rem">No students yet. Go to Students tab.</div>';}
+  else {
+    pH='<div class="tbl-wrap"><table><thead><tr><th>Student</th><th>Username</th><th>Permission</th><th>Voted In</th></tr></thead><tbody>';
+    sts.forEach(function(u){
+      pH+='<tr><td style="font-weight:600">'+esc(u.name)+'</td><td class="mono">'+esc(u.username)+'</td>'+
+        '<td><span class="badge '+(u.canVote?"b-allow":"b-block")+'">'+(u.canVote?"Can Vote":"Blocked")+'</span></td>'+
+        '<td style="color:var(--ink3)">'+Object.keys(u.hasVoted||{}).length+'</td></tr>';
+    });
+    pH+='</tbody></table></div>';
+  }
+  document.getElementById("dash-perms").innerHTML=pH;
+}
+function sc(v,l){return '<div class="scard"><div class="sval">'+v+'</div><div class="slbl">'+l+'</div></div>';}
+
+// ===================== STUDENTS =====================
+function renderStudents(){
+  var sts=DB.users.filter(function(u){return u.role==="voter";});
+  var body=document.getElementById("students-body");
+  if(!sts.length){body.innerHTML='<div class="empty"><div class="ico">&#128101;</div><p>No students yet.<br>Click "Add Student" to create voter accounts.</p></div>';return;}
+  var h='<div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Username</th><th>Password</th><th>Permission</th><th>Voted</th><th>Actions</th></tr></thead><tbody>';
+  sts.forEach(function(u){
+    h+='<tr><td style="font-weight:700">'+esc(u.name)+'</td>'+
+      '<td class="mono" style="color:var(--blue)">'+esc(u.username)+'</td>'+
+      '<td class="mono" style="color:var(--ink3)">'+esc(u.password)+'</td>'+
+      '<td><span class="badge '+(u.canVote?"b-allow":"b-block")+'">'+(u.canVote?"&#10003; Can Vote":"&#10007; Blocked")+'</span></td>'+
+      '<td style="color:var(--ink3)">'+Object.keys(u.hasVoted||{}).length+'</td>'+
+      '<td><div style="display:flex;gap:.3rem;flex-wrap:wrap">'+
+        (u.canVote
+          ?'<button class="btn btn-sm b-red" onclick="setPerm(\''+u.id+'\',false)">Block</button>'
+          :'<button class="btn btn-sm b-green" onclick="setPerm(\''+u.id+'\',true)">Allow</button>')+
+        '<button class="btn btn-sm b-ghost" onclick="resetVote(\''+u.id+'\')">Reset</button>'+
+        '<button class="btn btn-sm b-red" onclick="delStudent(\''+u.id+'\')">Delete</button>'+
+      '</div></td></tr>';
+  });
+  h+='</tbody></table></div>';
+  body.innerHTML=h;
+}
+function showAddStudent(){
+  var n=DB.users.filter(function(u){return u.role==="voter";}).length+1;
+  var uname="student"+n;
+  var pwd=Math.random().toString(36).slice(2,8).toUpperCase();
+  showModal(
+    '<div class="mtitle">Add New Student</div>'+
+    '<div class="msub">Create login credentials for a student voter.</div>'+
+    '<div class="field"><label>Full Name</label><input type="text" id="m-name" placeholder="e.g. Chioma Adeleke"/></div>'+
+    '<div class="field"><label>Username</label><input type="text" id="m-user" value="'+uname+'"/></div>'+
+    '<div class="field"><label>Password</label>'+
+      '<div style="display:flex;gap:.5rem">'+
+        '<input type="text" id="m-pass" value="'+pwd+'" style="flex:1"/>'+
+        '<button class="btn b-ghost btn-sm" onclick="regenPwd()">&#128260; New</button>'+
+      '</div></div>'+
+    '<div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.9rem">'+
+      '<input type="checkbox" id="m-allow" style="width:auto;accent-color:var(--gold)"/>'+
+      '<label for="m-allow" style="font-size:.84rem;color:var(--ink2);font-weight:500">Allow voting immediately</label></div>'+
+    '<div class="mactions">'+
+      '<button class="btn b-ghost" onclick="closeModal()">Cancel</button>'+
+      '<button class="btn b-ink" onclick="addStudent()">Create Account</button></div>'
+  );
+}
+function regenPwd(){document.getElementById("m-pass").value=Math.random().toString(36).slice(2,8).toUpperCase();}
+function addStudent(){
+  var name=document.getElementById("m-name").value.trim();
+  var username=document.getElementById("m-user").value.trim();
+  var password=document.getElementById("m-pass").value.trim();
+  var canVote=document.getElementById("m-allow").checked;
+  if(!name||!username||!password){alert("All fields are required.");return;}
+  if(DB.users.find(function(u){return u.username===username;})){alert("Username already exists.");return;}
+  var id="u"+Date.now();
+  DB.users.push({id:id,username:username,password:password,name:name,role:"voter",canVote:canVote,hasVoted:{}});
+  save();closeModal();renderStudents();
+  setTimeout(function(){
+    showModal(
+      '<div class="mtitle">&#10003; Account Created</div>'+
+      '<div class="msub">Share these credentials with <strong>'+esc(name)+'</strong>.</div>'+
+      '<div class="credbox">'+
+        '<div><span class="credlabel">Name:     </span>'+esc(name)+'</div>'+
+        '<div><span class="credlabel">Username: </span>'+esc(username)+'</div>'+
+        '<div><span class="credlabel">Password: </span>'+esc(password)+'</div>'+
+        '<div><span class="credlabel">Can Vote: </span>'+(canVote?"Yes (allowed)":"No (blocked)")+'</div></div>'+
+      '<div class="mactions" style="justify-content:flex-end">'+
+        '<button class="btn b-ink" onclick="closeModal()">Done</button></div>'
+    );
+  },120);
+}
+function setPerm(uid,val){
+  var u=DB.users.find(function(x){return x.id===uid;});
+  if(u){u.canVote=val;save();renderStudents();}
+}
+function allowAll(){DB.users.filter(function(u){return u.role==="voter";}).forEach(function(u){u.canVote=true;});save();renderStudents();}
+function blockAll(){DB.users.filter(function(u){return u.role==="voter";}).forEach(function(u){u.canVote=false;});save();renderStudents();}
+function resetVote(uid){
+  var u=DB.users.find(function(x){return x.id===uid;});
+  if(!u)return;
+  showModal(
+    '<div class="mtitle">Reset Vote?</div>'+
+    '<div class="msub">Clears <strong>'+esc(u.name)+'\'s</strong> voting record and restores their permission to vote.</div>'+
+    '<div class="mactions"><button class="btn b-ghost" onclick="closeModal()">Cancel</button>'+
+    '<button class="btn b-red" onclick="confirmReset(\''+uid+'\')">Reset</button></div>'
+  );
+}
+function confirmReset(uid){
+  var u=DB.users.find(function(x){return x.id===uid;});
+  if(!u)return;
+  u.hasVoted={};u.canVote=true;
+  save();closeModal();renderStudents();
+}
+function delStudent(uid){
+  var u=DB.users.find(function(x){return x.id===uid;});
+  if(!u)return;
+  showModal(
+    '<div class="mtitle">Delete Student?</div>'+
+    '<div class="msub">Permanently deletes <strong>'+esc(u.name)+'\'s</strong> account.</div>'+
+    '<div class="mactions"><button class="btn b-ghost" onclick="closeModal()">Cancel</button>'+
+    '<button class="btn b-red" onclick="confirmDel(\''+uid+'\')">Delete</button></div>'
+  );
+}
+function confirmDel(uid){DB.users=DB.users.filter(function(u){return u.id!==uid;});save();closeModal();renderStudents();}
+
+// ===================== ADMINS =====================
+function renderAdmins(){
+  var admins=DB.users.filter(function(u){return u.role==="admin";});
+  var body=document.getElementById("admins-body");
+  var h='<div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Username</th><th>Password</th><th>Actions</th></tr></thead><tbody>';
+  admins.forEach(function(u){
+    var isSelf=u.id===S.id;
+    h+='<tr>'+
+      '<td style="font-weight:700">'+esc(u.name)+(isSelf?' <span style="font-size:.7rem;color:var(--gold);font-weight:700">(You)</span>':'')+'</td>'+
+      '<td class="mono" style="color:var(--blue)">'+esc(u.username)+'</td>'+
+      '<td class="mono" style="color:var(--ink3)">'+esc(u.password)+'</td>'+
+      '<td>'+(!isSelf?'<button class="btn btn-sm b-red" onclick="delAdmin(\''+u.id+'\')">Delete</button>':'<span style="color:var(--ink3);font-size:.78rem">—</span>')+'</td>'+
+    '</tr>';
+  });
+  h+='</tbody></table></div>';
+  body.innerHTML=h;
+}
+function showAddAdmin(){
+  var pwd=Math.random().toString(36).slice(2,8).toUpperCase();
+  showModal(
+    '<div class="mtitle">Add New Admin</div>'+
+    '<div class="msub">This person will have full access to manage elections, students, and results.</div>'+
+    '<div class="field"><label>Full Name</label><input type="text" id="ma-name" placeholder="e.g. Mrs. Okafor"/></div>'+
+    '<div class="field"><label>Username</label><input type="text" id="ma-user" placeholder="e.g. admin2"/></div>'+
+    '<div class="field"><label>Password</label>'+
+      '<div style="display:flex;gap:.5rem">'+
+        '<input type="text" id="ma-pass" value="'+pwd+'" style="flex:1"/>'+
+        '<button class="btn b-ghost btn-sm" onclick="regenAdminPwd()">&#128260; New</button>'+
+      '</div></div>'+
+    '<div class="mactions">'+
+      '<button class="btn b-ghost" onclick="closeModal()">Cancel</button>'+
+      '<button class="btn b-ink" onclick="addAdmin()">Create Admin</button></div>'
+  );
+}
+function regenAdminPwd(){document.getElementById("ma-pass").value=Math.random().toString(36).slice(2,8).toUpperCase();}
+function addAdmin(){
+  var name=document.getElementById("ma-name").value.trim();
+  var username=document.getElementById("ma-user").value.trim();
+  var password=document.getElementById("ma-pass").value.trim();
+  if(!name||!username||!password){alert("All fields are required.");return;}
+  if(DB.users.find(function(u){return u.username===username;})){alert("Username already exists.");return;}
+  var id="a"+Date.now();
+  DB.users.push({id:id,username:username,password:password,name:name,role:"admin",canVote:false,hasVoted:{}});
+  save();closeModal();renderAdmins();
+  setTimeout(function(){
+    showModal(
+      '<div class="mtitle">&#10003; Admin Created</div>'+
+      '<div class="msub">Share these credentials with <strong>'+esc(name)+'</strong>. Keep them confidential.</div>'+
+      '<div class="credbox">'+
+        '<div><span class="credlabel">Name:     </span>'+esc(name)+'</div>'+
+        '<div><span class="credlabel">Username: </span>'+esc(username)+'</div>'+
+        '<div><span class="credlabel">Password: </span>'+esc(password)+'</div>'+
+        '<div><span class="credlabel">Role:     </span>Administrator</div></div>'+
+      '<div class="mactions" style="justify-content:flex-end">'+
+        '<button class="btn b-ink" onclick="closeModal()">Done</button></div>'
+    );
+  },120);
+}
+function delAdmin(uid){
+  var u=DB.users.find(function(x){return x.id===uid;});
+  if(!u)return;
+  showModal(
+    '<div class="mtitle">Delete Admin?</div>'+
+    '<div class="msub">This will permanently remove <strong>'+esc(u.name)+'\'s</strong> admin account.</div>'+
+    '<div class="mactions"><button class="btn b-ghost" onclick="closeModal()">Cancel</button>'+
+    '<button class="btn b-red" onclick="confirmDelAdmin(\''+uid+'\')">Delete</button></div>'
+  );
+}
+function confirmDelAdmin(uid){DB.users=DB.users.filter(function(u){return u.id!==uid;});save();closeModal();renderAdmins();}
+
+// ===================== ELECTIONS =====================
+function renderElections(){
+  var body=document.getElementById("elections-body");
+  if(!DB.elections.length){body.innerHTML='<div class="empty"><div class="ico">&#128499;</div><p>No elections yet.<br>Click "New Election" to create one.</p></div>';return;}
+  var h="";
+  DB.elections.forEach(function(e){
+    var tot=Object.values(e.votes).reduce(function(a,b){return a+b;},0);
+    h+='<div class="card" style="margin-bottom:1rem">'+
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.75rem">'+
+        '<div><span class="epos">'+esc(e.position)+'</span>'+
+        '<div class="etitle" style="margin-top:.35rem">'+esc(e.title)+'</div>'+
+        '<div class="emeta" style="margin-top:.2rem">'+e.candidates.length+' candidates &middot; '+tot+' votes'+(e.description?' &middot; '+esc(e.description):'')+'</div></div>'+
+        '<div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap">'+
+          '<span class="badge '+(e.status==="open"?"b-open":"b-closed")+'">'+e.status+'</span>'+
+          '<button class="btn btn-sm b-ghost" onclick="toggleE(\''+e.id+'\')">'+(e.status==="open"?"Close Election":"Reopen")+'</button>'+
+          '<button class="btn btn-sm b-red" onclick="delE(\''+e.id+'\')">Delete</button>'+
+        '</div></div>'+
+      '<div style="margin-top:.85rem;display:flex;flex-wrap:wrap;gap:.4rem">'+
+        e.candidates.map(function(c){return '<span style="background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:.18rem .6rem;font-size:.76rem;font-weight:600;color:var(--ink2)">'+esc(c.name)+'</span>';}).join("")+
+      '</div></div>';
+  });
+  body.innerHTML=h;
+}
+function showCreateElection(){
+  showModal(
+    '<div class="mtitle">Create New Election</div>'+
+    '<div class="field"><label>Election Title</label><input type="text" id="ce-title" placeholder="e.g. Class Captain Election"/></div>'+
+    '<div class="field"><label>Position</label><input type="text" id="ce-pos" placeholder="e.g. Class Captain"/></div>'+
+    '<div class="field"><label>Description (optional)</label><textarea id="ce-desc" placeholder="Brief description..."></textarea></div>'+
+    '<div style="font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--ink2);margin-bottom:.45rem">Candidates</div>'+
+    '<div id="cf">'+
+      '<div class="field"><input type="text" class="cn" placeholder="Candidate 1 name"/></div>'+
+      '<div class="field"><input type="text" class="cn" placeholder="Candidate 2 name"/></div>'+
+    '</div>'+
+    '<button class="btn b-ghost btn-sm" onclick="addCF()" style="margin-bottom:.9rem">&#65291; Add Candidate</button>'+
+    '<div class="mactions"><button class="btn b-ghost" onclick="closeModal()">Cancel</button>'+
+    '<button class="btn b-ink" onclick="createE()">Create Election</button></div>'
+  );
+}
+function addCF(){
+  var cf=document.getElementById("cf");
+  var n=cf.querySelectorAll(".cn").length+1;
+  var d=document.createElement("div");d.className="field";
+  d.innerHTML='<input type="text" class="cn" placeholder="Candidate '+n+' name"/>';
+  cf.appendChild(d);
+}
+function createE(){
+  var title=document.getElementById("ce-title").value.trim();
+  var pos=document.getElementById("ce-pos").value.trim();
+  var desc=document.getElementById("ce-desc").value.trim();
+  var names=[].slice.call(document.querySelectorAll(".cn")).map(function(i){return i.value.trim();}).filter(Boolean);
+  if(!title||!pos){alert("Title and position are required.");return;}
+  if(names.length<2){alert("At least 2 candidates required.");return;}
+  var id="el"+Date.now();
+  var cands=names.map(function(n,i){return {id:"c"+id+i,name:n,manifesto:""};});
+  var votes={};cands.forEach(function(c){votes[c.id]=0;});
+  DB.elections.push({id:id,title:title,position:pos,description:desc,status:"open",candidates:cands,votes:votes,voters:[]});
+  save();closeModal();renderElections();
+}
+function toggleE(id){
+  var e=DB.elections.find(function(x){return x.id===id;});
+  if(e){e.status=e.status==="open"?"closed":"open";save();renderElections();}
+}
+function delE(id){
+  showModal(
+    '<div class="mtitle">Delete Election?</div>'+
+    '<div class="msub">All votes will be lost. This cannot be undone.</div>'+
+    '<div class="mactions"><button class="btn b-ghost" onclick="closeModal()">Cancel</button>'+
+    '<button class="btn b-red" onclick="confirmDelE(\''+id+'\')">Delete</button></div>'
+  );
+}
+function confirmDelE(id){
+  DB.elections=DB.elections.filter(function(e){return e.id!==id;});
+  DB.users.forEach(function(u){if(u.hasVoted)delete u.hasVoted[id];});
+  save();closeModal();renderElections();
+}
+
+// ===================== RESULTS =====================
+function renderResults(targetId){
+  var body=document.getElementById(targetId);
+  if(!DB.elections.length){body.innerHTML='<div class="empty"><div class="ico">&#128202;</div><p>No elections yet.</p></div>';return;}
+  var h="";
+  DB.elections.forEach(function(e){
+    var tot=Object.values(e.votes).reduce(function(a,b){return a+b;},0);
+    var sorted=[].concat(e.candidates).sort(function(a,b){return (e.votes[b.id]||0)-(e.votes[a.id]||0);});
+    h+='<div class="card" style="margin-bottom:1.25rem">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem;flex-wrap:wrap;gap:.5rem">'+
+        '<div><span class="epos">'+esc(e.position)+'</span>'+
+        '<div style="font-weight:800;font-size:1rem;margin-top:.3rem">'+esc(e.title)+'</div></div>'+
+        '<span class="badge '+(e.status==="open"?"b-open":"b-closed")+'">'+(e.status==="open"?"Live":"Final")+'</span>'+
+      '</div>'+
+      '<div style="color:var(--ink3);font-size:.78rem;margin-bottom:.9rem">'+tot+' vote'+(tot!==1?"s":"")+" cast</div>";
+    sorted.forEach(function(c,i){
+      var v=e.votes[c.id]||0;
+      var pct=tot>0?Math.round(v/tot*100):0;
+      var lead=i===0&&tot>0;
+      h+='<div style="margin-bottom:.9rem">'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.28rem">'+
+          '<span style="font-weight:700;font-size:.88rem;color:'+(lead?"var(--gold)":"var(--ink)")+'">'+
+            (lead?"&#127942; ":"")+esc(c.name)+'</span>'+
+          '<span style="font-size:.88rem;font-weight:800;color:var(--ink2)">'+v+
+            ' <span style="color:var(--ink3);font-weight:500">('+pct+'%)</span></span></div>'+
+        '<div class="rbar-bg"><div class="rbar-fill '+(lead?"rbar-win":"rbar-oth")+'" style="width:'+pct+'%"></div></div></div>';
+    });
+    h+='</div>';
+  });
+  body.innerHTML=h;
+}
+
+// ===================== VOTER: HOME =====================
+function renderVoteHome(){
+  var user=S;
+  var opens=DB.elections.filter(function(e){return e.status==="open";});
+  var closed=DB.elections.filter(function(e){return e.status==="closed";});
+  var h='<div class="ph"><div><div class="pt">Elections</div><div class="ps">Welcome, '+esc(user.name)+'</div></div></div>';
+  if(!user.canVote){
+    h+='<div class="notice"><span style="font-size:1.8rem">&#128274;</span>'+
+      '<div><div style="font-weight:800;font-size:.95rem">Voting Permission Required</div>'+
+      '<div style="font-size:.82rem;color:var(--ink3);margin-top:.15rem">Your admin has not yet granted you permission to vote. Please contact your class admin.</div></div></div>';
+  }
+  if(opens.length){
+    h+='<div style="font-weight:800;font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);margin-bottom:.75rem">Open Elections</div>';
+    h+='<div class="egrid">';
+    opens.forEach(function(e){
+      var voted=(user.hasVoted||{})[e.id];
+      var tot=Object.values(e.votes).reduce(function(a,b){return a+b;},0);
+      h+='<div class="ecard">'+
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start">'+
+          '<span class="epos">'+esc(e.position)+'</span>'+
+          (voted?'<span class="badge b-voted">&#10003; Voted</span>':'')+
+        '</div>'+
+        '<div class="etitle">'+esc(e.title)+'</div>'+
+        '<div class="emeta">'+e.candidates.length+' candidates &middot; '+tot+' votes</div>'+
+        (e.description?'<div class="emeta">'+esc(e.description)+'</div>':'')+
+        (!voted&&user.canVote
+          ?'<button class="btn b-ink" style="margin-top:.5rem;width:100%" onclick="openBallot(\''+e.id+'\')">Cast My Vote &#8594;</button>'
+          :voted
+            ?'<div style="color:var(--green);font-size:.8rem;margin-top:.5rem;font-weight:700">&#10003; Your vote has been recorded.</div>'
+            :'<button class="btn b-ghost" style="margin-top:.5rem;width:100%" disabled>Voting Locked</button>')+
+      '</div>';
+    });
+    h+='</div>';
+  }
+  if(closed.length){
+    h+='<div style="font-weight:800;font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);margin:1.75rem 0 .75rem">Closed Elections</div>';
+    h+='<div class="egrid">';
+    closed.forEach(function(e){
+      var tot=Object.values(e.votes).reduce(function(a,b){return a+b;},0);
+      h+='<div class="ecard" style="opacity:.7">'+
+        '<span class="epos">'+esc(e.position)+'</span>'+
+        '<div class="etitle">'+esc(e.title)+'</div>'+
+        '<div class="emeta">'+tot+' votes &middot; Closed</div>'+
+      '</div>';
+    });
+    h+='</div>';
+  }
+  if(!DB.elections.length){h+='<div class="empty"><div class="ico">&#128499;</div><p>No elections available.</p></div>';}
+  document.getElementById("vote-home").innerHTML=h;
+}
+
+// ===================== VOTER: BALLOT =====================
+var selCand=null,curElId=null;
+function openBallot(elId){
+  var e=DB.elections.find(function(x){return x.id===elId;});
+  if(!e||!S.canVote||(S.hasVoted||{})[elId])return;
+  selCand=null;curElId=elId;
+  var h='<button class="back-btn" onclick="go(\'vote\')">&#8592; Back to Elections</button>'+
+    '<div style="margin-bottom:1.25rem">'+
+      '<span class="epos">'+esc(e.position)+'</span>'+
+      '<div class="pt" style="margin-top:.35rem;font-size:1.4rem">'+esc(e.title)+'</div>'+
+      '<div class="ps">'+(e.description?esc(e.description):"")+'</div>'+
+    '</div>'+
+    '<p style="font-size:.82rem;color:var(--ink3);margin-bottom:1.2rem">Select one candidate. Your vote is final and cannot be changed.</p>';
+  e.candidates.forEach(function(c){
+    h+='<div class="coption" id="opt-'+c.id+'" onclick="pickCand(\''+c.id+'\')">'+
+      '<div class="cav">'+c.name[0]+'</div>'+
+      '<div style="flex:1"><div class="cname">'+esc(c.name)+'</div>'+
+      (c.manifesto?'<div class="cman">'+esc(c.manifesto)+'</div>':'')+
+      '</div><div class="radio"><div class="rdot"></div></div></div>';
+  });
+  h+='<button class="btn b-ink" id="vsbtn" style="width:100%;margin-top:.5rem;opacity:.4" disabled onclick="confirmVote()">Confirm Vote &#8594;</button>';
+  document.getElementById("ballot-body").innerHTML=h;
+  go("ballot");
+}
+function pickCand(cid){
+  selCand=cid;
+  document.querySelectorAll(".coption").forEach(function(el){el.classList.remove("sel");});
+  var opt=document.getElementById("opt-"+cid);
+  if(opt)opt.classList.add("sel");
+  var btn=document.getElementById("vsbtn");
+  if(btn){btn.disabled=false;btn.style.opacity="1";}
+}
+function confirmVote(){
+  if(!selCand||!curElId)return;
+  var e=DB.elections.find(function(x){return x.id===curElId;});
+  var c=e&&e.candidates.find(function(x){return x.id===selCand;});
+  if(!e||!c)return;
+  showModal(
+    '<div class="mtitle">Confirm Your Vote</div>'+
+    '<div class="msub">You are voting for:</div>'+
+    '<div style="display:flex;align-items:center;gap:.9rem;padding:.9rem;background:var(--bg2);border-radius:10px;margin-bottom:.65rem">'+
+      '<div class="cav">'+c.name[0]+'</div>'+
+      '<div><div style="font-weight:800;font-size:.97rem">'+esc(c.name)+'</div>'+
+      '<div style="font-size:.78rem;color:var(--ink3)">'+esc(e.position)+'</div></div></div>'+
+    '<div style="font-size:.78rem;color:var(--red);font-weight:600">&#9888;&#65039; This is final and cannot be reversed.</div>'+
+    '<div class="mactions"><button class="btn b-ghost" onclick="closeModal()">Go Back</button>'+
+    '<button class="btn b-gold" onclick="castVote()">Cast Vote</button></div>'
+  );
+}
+function castVote(){
+  var e=DB.elections.find(function(x){return x.id===curElId;});
+  if(!e)return;
+  e.votes[selCand]=(e.votes[selCand]||0)+1;
+  if(!e.voters)e.voters=[];
+  e.voters.push(S.id);
+  if(!S.hasVoted)S.hasVoted={};
+  S.hasVoted[curElId]=selCand;
+  S.canVote=false;
+  var dbU=DB.users.find(function(u){return u.id===S.id;});
+  if(dbU){dbU.hasVoted=S.hasVoted;dbU.canVote=false;}
+  save();closeModal();
+  go("success");
+}
+
+// ===================== MODAL =====================
+function showModal(h){document.getElementById("mbox").innerHTML=h;document.getElementById("moverlay").classList.remove("hidden");}
+function closeModal(){document.getElementById("moverlay").classList.add("hidden");}
+
+// ===================== UTILS =====================
+function esc(s){if(!s)return"";return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+</script>
+</body>
+</html>
