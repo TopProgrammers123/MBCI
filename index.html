@@ -262,6 +262,31 @@ tr:hover td{background:var(--bg)}
   <div class="mbox" id="mbox"></div>
 </div>
 
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA7zz_i6aR5rshF2nzZY7qmoeJnYY9GR2w",
+  authDomain: "classvote-cba41.firebaseapp.com",
+  projectId: "classvote-cba41",
+  storageBucket: "classvote-cba41.firebasestorage.app",
+  messagingSenderId: "672030112538",
+  appId: "1:672030112538:web:53c14d201dab55a82c0aa3",
+  measurementId: "G-L5648SSJ9L"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// Make db available everywhere
+window.db = db;
+
+console.log("Firebase connected!");
+</script>
+
+
 <script>
 // ===================== DATA =====================
 var DB = {
@@ -282,8 +307,30 @@ var DB = {
     }
   ]
 };
-function save(){try{sessionStorage.setItem("cv2_db",JSON.stringify(DB));}catch(e){}}
-function load(){try{var r=sessionStorage.getItem("cv2_db");if(r)DB=JSON.parse(r);}catch(e){}}
+function save(){
+  async function save() {
+  try {
+    await setDoc(doc(dbFirestore, "cv2_db", "main"), DB);
+  } catch (e) {
+    console.log("Save error:", e);
+  }
+}
+
+}
+function load(){
+  async function load() {
+  try {
+    const ref = doc(dbFirestore, "cv2_db", "main");
+    const r = await getDoc(ref);
+
+    if (r.exists()) {
+      DB = r.data();
+    }
+  } catch (e) {
+    console.log("Load error:", e);
+  }
+}
+}
 load();
 
 // ===================== AUTH =====================
